@@ -1,0 +1,107 @@
+-- โหลด Rayfield UI Library
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- สร้าง หน้าต่างหลัก (Window)
+local Window = Rayfield:CreateWindow({
+   Name = "Script Hub | โดย Sun_GGEZ",
+   LoadingTitle = "กำลังโหลดสคริปต์...",
+   LoadingSubtitle = "by sun_ggez0",
+   ConfigurationSaving = {
+      Enabled = false,
+   },
+   Discord = {
+      Enabled = false,
+   },
+   KeySystem = false -- ปิดระบบใส่ คีย์
+})
+
+-- ==========================================
+-- แท็บที่ 1: หน้าฟังชั่นการทำงาน (Main Tab)
+-- ==========================================
+local MainTab = Window:CreateTab("ฟังชั่นหลัก", 4483362458) -- ไอคอนระบบ
+
+MainTab:CreateSection("ระบบซื้อของอัตโนมัติ")
+
+-- ฟังชั่นที่ 1: ซื้อ Magic Mushroom Seed
+MainTab:CreateButton({
+   Name = "ซื้อ Magic Mushroom Seed",
+   Callback = function()
+      local args = {
+          "Magic Mushroom Seed",
+          0
+      }
+      game:GetService("ReplicatedStorage"):WaitForChild("BuySeedRequest"):FireServer(unpack(args))
+      
+      Rayfield:Notify({
+         Title = "สำเร็จ!",
+         Content = "ส่งคำสั่งซื้อ Magic Mushroom Seed แล้ว",
+         Duration = 2.5,
+         Image = 4483362458,
+      })
+   end,
+})
+
+-- ฟังชั่นที่ 2: ซื้อ Growth Booster
+MainTab:CreateButton({
+   Name = "ซื้อ Growth Booster",
+   Callback = function()
+      local args = {
+          "Growth Booster",
+          0
+      }
+      game:GetService("ReplicatedStorage"):WaitForChild("BuyBoosterRequest"):FireServer(unpack(args))
+      
+      Rayfield:Notify({
+         Title = "สำเร็จ!",
+         Content = "ส่งคำสั่งซื้อ Growth Booster แล้ว",
+         Duration = 2.5,
+         Image = 4483362458,
+      })
+   end,
+})
+
+-- ==========================================
+-- แท็บที่ 2: หน้าข้อมูลผู้สร้าง (Credit Tab)
+-- ==========================================
+local CreditTab = Window:CreateTab("ผู้สร้างสคริปต์", 4483362458)
+
+CreditTab:CreateSection("คนสร้างสคริปต์")
+
+CreditTab:CreateParagraph({
+    Title = "ผู้พัฒนา", 
+    Content = "สคริปต์นี้พัฒนาโดย: sun_ggez0"
+})
+
+-- ปุ่มสำหรับคัดลอกลิงก์ TikTok
+CreditTab:CreateButton({
+   Name = "คัดลอกลิงก์ TikTok ผู้สร้าง",
+   Callback = function()
+      local tiktokUrl = "https://www.tiktok.com/@sun_ggez0?_r=1&_t=ZS-98SSUSAnjHg"
+      
+      -- คัดลอกลง Clipboard ของเครื่อง
+      if setclipboard then
+          setclipboard(tiktokUrl)
+          Rayfield:Notify({
+             Title = "คัดลอกสำเร็จ!",
+             Content = "ก๊อปปี้ลิงก์ TikTok ลงใน Clipboard เรียบร้อยแล้ว",
+             Duration = 3,
+             Image = 4483362458,
+          })
+      else
+          Rayfield:Notify({
+             Title = "แจ้งเตือน",
+             Content = "ตัวรันของคุณไม่รองรับฟังชั่น setclipboard",
+             Duration = 3,
+             Image = 4483362458,
+          })
+      end
+   end,
+})
+
+-- แจ้งเตือนเมื่อสคริปต์ทำงานสำเร็จ
+Rayfield:Notify({
+   Title = "สคริปต์ทำงานแล้ว!",
+   Content = "กดปุ่ม Right Control (Ctrl ขวา) เพื่อเปิด/ปิด UI",
+   Duration = 5,
+   Image = 4483362458,
+})
