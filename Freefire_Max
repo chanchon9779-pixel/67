@@ -1,0 +1,250 @@
+-- [[ Loading Rayfield UI Library ]] --
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- [[ Window Creation ]] --
+local Window = Rayfield:CreateWindow({
+   Name = "โปรฟีฟายโหดมาก🔥😡🔥🔥😡",
+   LoadingTitle = "กำลังโหลดสคริปต์...",
+   LoadingSubtitle = "โดย sun_ggez0",
+   ConfigurationSaving = {
+      Enabled = false,
+   },
+   Discord = {
+      Enabled = false
+   },
+   KeySystem = false
+})
+
+-- [[ Variables ]] --
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- Feature States
+local HitboxEnabled = false
+local HitboxSize = 2
+local HitboxTransparency = 0.5
+
+local SilentAimEnabled = false
+
+local ESP_Box_Enabled = false
+local ESP_Tracer_Enabled = false
+
+-- Storage for ESP Drawings
+local ESP_Boxes = {}
+local ESP_Tracers = {}
+
+-- [[ Helper Functions ]] --
+
+-- Hitbox Logic
+local function UpdateHitboxes()
+   for _, player in pairs(Players:GetPlayers()) do
+      if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+         local hrp = player.Character.HumanoidRootPart
+         if HitboxEnabled then
+            hrp.Size = Vector3.new(HitboxSize, HitboxSize, HitboxSize)
+            hrp.Transparency = HitboxTransparency
+            hrp.Color = Color3.fromRGB(255, 0, 0)
+            hrp.Material = Enum.Material.ForceField
+            hrp.CanCollide = false
+         else
+            hrp.Size = Vector3.new(2, 2, 1)
+            hrp.Transparency = 1
+            hrp.Material = Enum.Material.Plastic
+         end
+      end
+   end
+end
+
+-- ESP Cleanup Logic
+local function RemoveESP(player)
+   if ESP_Boxes[player] then
+      ESP_Boxes[player]:Remove()
+      ESP_Boxes[player] = nil
+   end
+   if ESP_Tracers[player] then
+      ESP_Tracers[player]:Remove()
+      ESP_Tracers[player] = nil
+   end
+end
+
+-- [[ TABS CREATION ]] --
+
+-- Tab 1: Main Functions
+local MainTab = Window:CreateTab("ฟังชั่นหลัก", 4483362458)
+
+MainTab:CreateSection("ระบบช่วยยิง (Silent Aim)")
+
+MainTab:CreateToggle({
+   Name = "เปิดใช้งาน Silent Aim",
+   CurrentValue = false,
+   Flag = "SilentAimToggle",
+   Callback = function(Value)
+      SilentAimEnabled = Value
+   end,
+})
+
+MainTab:CreateSection("ระบบขยาย Hitbox")
+
+MainTab:CreateToggle({
+   Name = "เปิดใช้งาน Hitbox",
+   CurrentValue = false,
+   Flag = "HitboxToggle",
+   Callback = function(Value)
+      HitboxEnabled = Value
+      UpdateHitboxes()
+   end,
+})
+
+MainTab:CreateSlider({
+   Name = "ขนาด Hitbox",
+   Range = {2, 50},
+   Increment = 1,
+   Suffix = " studs",
+   CurrentValue = 2,
+   Flag = "HitboxSizeSlider",
+   Callback = function(Value)
+      HitboxSize = Value
+      if HitboxEnabled then UpdateHitboxes() end
+   end,
+})
+
+MainTab:CreateSlider({
+   Name = "ความโปร่งใส Hitbox",
+   Range = {0, 1},
+   Increment = 0.1,
+   Suffix = "% Transparency",
+   CurrentValue = 0.5,
+   Flag = "HitboxTransSlider",
+   Callback = function(Value)
+      HitboxTransparency = Value
+      if HitboxEnabled then UpdateHitboxes() end
+   end,
+})
+
+MainTab:CreateSection("ระบบมองทะลุ (ESP)")
+
+MainTab:CreateToggle({
+   Name = "ESP มองปกติ (Box)",
+   CurrentValue = false,
+   Flag = "ESPBoxToggle",
+   Callback = function(Value)
+      ESP_Box_Enabled = Value
+      if not Value then
+         for plr, box in pairs(ESP_Boxes) do
+            box.Visible = false
+         end
+      end
+   end,
+})
+
+MainTab:CreateToggle({
+   Name = "ESP มองเป็นเส้น (Tracers)",
+   CurrentValue = false,
+   Flag = "ESPTracerToggle",
+   Callback = function(Value)
+      ESP_Tracer_Enabled = Value
+      if not Value then
+         for plr, line in pairs(ESP_Tracers) do
+            line.Visible = false
+         end
+      end
+   end,
+})
+
+-- Tab 2: Credits & Links
+local CreditTab = Window:CreateTab("ผู้สร้าง", 4483362458)
+
+CreditTab:CreateSection("เครดิต")
+
+CreditTab:CreateLabel("คนสร้างสคริปต์: sun_ggez0")
+
+CreditTab:CreateSection("ช่องทางการติดตาม")
+
+CreditTab:CreateButton({
+   Name = "คัดลอกลิงก์ TikTok",
+   Callback = function()
+      setclipboard("https://www.tiktok.com/@sun_ggez0?_r=1&_t=ZS-98SSUSAnjHg")
+      Rayfield:Notify({
+         Title = "สำเร็จ!",
+         Content = "คัดลอกลิงก์ TikTok เรียบร้อยแล้ว",
+         Duration = 3,
+         Image = 4483362458,
+      })
+   end,
+})
+
+-- [[ Main Loops & RenderStepped ]] --
+
+-- Loop to apply Hitbox for new players or respawns
+task.spawn(function()
+   while task.wait(1) do
+      if HitboxEnabled then
+         UpdateHitboxes()
+      end
+   end
+end)
+
+-- ESP Render Loop
+game:GetService("RunService").RenderStepped:Connect(function()
+   for _, player in pairs(Players:GetPlayers()) do
+      if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+         local hrp = player.Character.HumanoidRootPart
+         local vector, onScreen = Camera:WorldToViewportPoint(hrp.Position)
+
+         -- 1. Box ESP Logic
+         if ESP_Box_Enabled and onScreen then
+            if not ESP_Boxes[player] then
+               local box = Drawing.new("Square")
+               box.Color = Color3.fromRGB(255, 0, 0)
+               box.Thickness = 1.5
+               box.Filled = false
+               ESP_Boxes[player] = box
+            end
+
+            local box = ESP_Boxes[player]
+            local head = player.Character:FindFirstChild("Head")
+            if head then
+               local headPos = Camera:WorldToViewportPoint(head.Position + Vector3.new(0, 0.5, 0))
+               local legPos = Camera:WorldToViewportPoint(hrp.Position - Vector3.new(0, 3, 0))
+               local height = math.abs(headPos.Y - legPos.Y)
+               local width = height / 2
+
+               box.Size = Vector2.new(width, height)
+               box.Position = Vector2.new(vector.X - width / 2, vector.Y - height / 2)
+               box.Visible = true
+            end
+         else
+            if ESP_Boxes[player] then
+               ESP_Boxes[player].Visible = false
+            end
+         end
+
+         -- 2. Tracer Line ESP Logic
+         if ESP_Tracer_Enabled and onScreen then
+            if not ESP_Tracers[player] then
+               local line = Drawing.new("Line")
+               line.Color = Color3.fromRGB(0, 255, 0)
+               line.Thickness = 1.5
+               ESP_Tracers[player] = line
+            end
+
+            local line = ESP_Tracers[player]
+            line.From = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y) -- เริ่มจากล่างจอ
+            line.To = Vector2.new(vector.X, vector.Y)
+            line.Visible = true
+         else
+            if ESP_Tracers[player] then
+               ESP_Tracers[player].Visible = false
+            end
+         end
+      else
+         RemoveESP(player)
+      end
+   end
+end)
+
+-- Clean up ESP on player removing
+Players.PlayerRemoving:Connect(function(player)
+   RemoveESP(player)
+end)
